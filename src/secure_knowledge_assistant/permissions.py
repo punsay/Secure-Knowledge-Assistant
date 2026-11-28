@@ -1,5 +1,7 @@
 """Server-side access rules for the assessment's demo keys."""
 
+import os
+from pathlib import Path
 from dataclasses import dataclass
 
 
@@ -21,5 +23,8 @@ def resolve_permissions(api_key: str | None) -> Permissions:
     """Return the access granted by a demo key or raise PermissionError."""
     permissions = _DEMO_PERMISSIONS.get(api_key) if api_key else None
     if permissions is None:
+        raise PermissionError("Invalid API key")
+    revoked_file = os.environ.get("SKA_REVOKED_KEYS_FILE")
+    if revoked_file and api_key in Path(revoked_file).read_text().splitlines():
         raise PermissionError("Invalid API key")
     return permissions
