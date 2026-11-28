@@ -1,0 +1,11 @@
+services:
+  assistant:
+    environment:
+      SKA_REVOKED_KEYS_FILE: /run/secrets/revoked-keys
+    volumes:
+      - type: bind
+        source: ${SKA_REVOKED_KEYS_FILE:?Set the absolute path to your private revoked-keys file}
+        target: /run/secrets/revoked-keys
+        read_only: true
+        bind:
+          create_host_path: false

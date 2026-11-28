@@ -1,0 +1,5 @@
+.env
+.venv/
+.git/
+audit.jsonl
+test_questions_all.md

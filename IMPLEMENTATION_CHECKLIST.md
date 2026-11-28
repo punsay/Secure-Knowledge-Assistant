@@ -23,7 +23,7 @@
 
 - [x] Connect Claude to `search_knowledge`, `get_document_section`, and `list_sources` over MCP.
 - [x] Expose authenticated `POST /ask` with structured citations. Share server-side authentication across this endpoint and all three MCP tools. Reject missing, invalid, and revoked keys with HTTP 401 before retrieval (A5–A6).
-- [ ] Verify that the service starts with `docker compose up`.
+- [x] Verify that the service starts with `docker compose up`.
 
 ## 5 Evaluate
 
