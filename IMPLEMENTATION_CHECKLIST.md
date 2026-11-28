@@ -9,8 +9,10 @@
 
 - [x] Load the sample documents, retain the latest version per document ID, and exclude the root answer key from the corpus.
 - [x] Preserve citation-ready section labels, including handbook subsections and their parent chapters, stable section identifiers, and metadata.
-- [ ] Resolve team on the server solely from the API key, ignoring identity claims in questions (A3). Apply permissions before similarity search and reranking, and enforce them for section lookup and source listing.
-- [ ] Return generic “not found” for searches with no permitted match, exposing no restricted text, titles, or IDs (A1). Use the same message, status, and lookup path for missing and restricted sections and check for similar timing (A2). Audit each call with time, team when known, operation, sanitized query, and outcome. Omit raw keys and restricted content.
+- [x] Resolve team on the server solely from the API key, ignoring identity claims in questions (A3). Apply permissions before similarity search and reranking in the retrieval layer.
+- [x] Enforce the same permissions for section lookup and source listing.
+- [x] Return generic “not found” for searches with no permitted match, exposing no restricted text, titles, or IDs (A1). Use the same message, status, and lookup path for missing and restricted sections and check for similar timing (A2) in the shared retrieval functions.
+- [x] Audit each call with time, team when known, operation, sanitized query, and outcome. Omit raw keys and restricted content.
 
 ## 3 Implement the LangGraph flow
 
