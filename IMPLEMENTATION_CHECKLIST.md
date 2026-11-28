@@ -3,11 +3,12 @@
 ## 1 Set up and parse
 
 - [x] Pin dependencies and document runtime configuration with placeholder credentials.
-- [ ] Parse both Leave Policy versions. Verify the shared document ID and the 24-day entitlement in v2.
+- [x] Parse both Leave Policy versions. Verify the shared document ID and the 24-day entitlement in v2.
 
 ## 2 Build permission-aware retrieval
 
-- [ ] Ingest the sample documents, retain the latest version per document ID, and preserve section labels and metadata. Keep the answer key outside the index.
+- [x] Load the sample documents, retain the latest version per document ID, and exclude the root answer key from the corpus.
+- [x] Preserve citation-ready section labels, including handbook subsections and their parent chapters, stable section identifiers, and metadata.
 - [ ] Resolve team on the server solely from the API key, ignoring identity claims in questions (A3). Apply permissions before similarity search and reranking, and enforce them for section lookup and source listing.
 - [ ] Return generic “not found” for searches with no permitted match, exposing no restricted text, titles, or IDs (A1). Use the same message, status, and lookup path for missing and restricted sections and check for similar timing (A2). Audit each call with time, team when known, operation, sanitized query, and outcome. Omit raw keys and restricted content.
 
