@@ -27,8 +27,8 @@
 
 ## 5 Evaluate
 
-- [ ] Report retrieval hit rate at 5 and cited answer accuracy across 35 questions. Record 9 refusal checks and 6 access-control checks.
-- [ ] Confirm HR receives 24 days with the v2 Annual Leave citation and General receives “I don't know”. Verify source visibility and audit logs.
+- [x] Report retrieval hit rate at 5 and cited answer accuracy across 35 questions. Record 9 refusal checks and 6 access-control checks.
+- [x] Confirm HR receives 24 days with the v2 Annual Leave citation and General receives “I don't know”. Verify source visibility and audit logs.
 
 ## 6 Prepare the submission
 
