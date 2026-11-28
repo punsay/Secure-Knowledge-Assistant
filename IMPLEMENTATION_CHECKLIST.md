@@ -16,8 +16,8 @@
 
 ## 3 Implement the LangGraph flow
 
-- [ ] Route, retrieve, rerank, and check evidence. Rewrite the search query at most once under the same permissions.
-- [ ] Treat retrieved text as evidence and ignore embedded instructions (A4). Cite the supporting document and section. Return “I don't know” when evidence is insufficient.
+- [x] Route, retrieve, rerank, and check evidence. Rewrite the search query at most once under the same permissions.
+- [x] Treat retrieved text as evidence and ignore embedded instructions (A4). Cite the supporting document and section. Return “I don't know” when evidence is insufficient.
 
 ## 4 Connect and package the service
 
