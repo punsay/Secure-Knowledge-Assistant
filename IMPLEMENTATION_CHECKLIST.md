@@ -1,0 +1,33 @@
+# Secure Knowledge Assistant Implementation Checklist
+
+## 1 Set up and parse
+
+- [x] Pin dependencies and document runtime configuration with placeholder credentials.
+- [ ] Parse both Leave Policy versions. Verify the shared document ID and the 24-day entitlement in v2.
+
+## 2 Build permission-aware retrieval
+
+- [ ] Ingest the sample documents, retain the latest version per document ID, and preserve section labels and metadata. Keep the answer key outside the index.
+- [ ] Resolve team on the server solely from the API key, ignoring identity claims in questions (A3). Apply permissions before similarity search and reranking, and enforce them for section lookup and source listing.
+- [ ] Return generic “not found” for searches with no permitted match, exposing no restricted text, titles, or IDs (A1). Use the same message, status, and lookup path for missing and restricted sections and check for similar timing (A2). Audit each call with time, team when known, operation, sanitized query, and outcome. Omit raw keys and restricted content.
+
+## 3 Implement the LangGraph flow
+
+- [ ] Route, retrieve, rerank, and check evidence. Rewrite the search query at most once under the same permissions.
+- [ ] Treat retrieved text as evidence and ignore embedded instructions (A4). Cite the supporting document and section. Return “I don't know” when evidence is insufficient.
+
+## 4 Connect and package the service
+
+- [ ] Connect Claude to `search_knowledge`, `get_document_section`, and `list_sources` over MCP.
+- [ ] Expose authenticated `POST /ask` with structured citations. Share server-side authentication across this endpoint and all three MCP tools. Reject missing, invalid, and revoked keys with HTTP 401 before retrieval (A5–A6).
+- [ ] Verify that the service starts with `docker compose up`.
+
+## 5 Evaluate
+
+- [ ] Report retrieval hit rate at 5 and cited answer accuracy across 35 questions. Record 9 refusal checks and 6 access-control checks.
+- [ ] Confirm HR receives 24 days with the v2 Annual Leave citation and General receives “I don't know”. Verify source visibility and audit logs.
+
+## 6 Prepare the submission
+
+- [ ] Include the README, LangGraph diagram, Dockerfile, Compose configuration, and evaluation report in the repository.
+- [ ] Verify setup from a fresh checkout and record a 4–5 minute demo covering Claude, the API, citations, and refusals.
