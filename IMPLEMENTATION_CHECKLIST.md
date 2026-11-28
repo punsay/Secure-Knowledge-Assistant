@@ -32,5 +32,6 @@
 
 ## 6 Prepare the submission
 
-- [ ] Include the README, LangGraph diagram, Dockerfile, Compose configuration, and evaluation report in the repository.
-- [ ] Verify setup from a fresh checkout and record a 4–5 minute demo covering Claude, the API, citations, and refusals.
+- [x] Include the README, LangGraph diagram, Dockerfile, Compose configuration, and evaluation report in the repository.
+- [x] Verify Compose startup from a fresh checkout. Replay the HR annual-leave answer, General annual-leave refusal, and out-of-corpus office-pets refusal over HTTP.
+- [x] Record a 4–5 minute demo covering Claude, the API, citations, and refusals.

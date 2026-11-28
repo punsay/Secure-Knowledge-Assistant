@@ -4,14 +4,38 @@ Secure Knowledge Assistant answers employee policy questions using sections the 
 has permission to read. Each supported answer cites its document, version and heading.
 You can ask through the HTTP API or use the policy tools in Claude Desktop.
 
+## Before you start
+
+Open a terminal in the repository root, the folder containing `compose.yaml`.
+Choose the tools for the steps you want to run.
+
+| Reviewer task | What you need |
+| --- | --- |
+| Try the HTTP API | Docker with Compose, a running Docker engine, and curl |
+| Run the Python workflow or unit tests | Python 3.12 and the uv package manager |
+| Try the Claude connection described below | Claude Desktop on macOS and the Python setup |
+
+For live policy questions, supply your own OpenAI API key with access to the
+chat and embedding models listed in `.env.example`. Copy the example once:
+
+```sh
+cp -n .env.example .env
+```
+
+Open the local `.env` file and replace the placeholder in `OPENAI_API_KEY`.
+Git ignores this file. Live requests use your OpenAI account. The public demo
+keys (`hr_key`, `finance_key`, and `general_key`) serve a different purpose:
+they identify the caller's team to Secure Knowledge Assistant. Use a demo key
+in the HTTP header or Claude connection settings.
+
 ## Run the API with Docker
 
-With Docker Compose installed, run `cp -n .env.example .env` from the repository
-root to create the local settings file if needed. Set `OPENAI_API_KEY` in your local `.env` and run
-`docker compose up` from the repository root. Optional model overrides use
-`OPENAI_CHAT_MODEL` and `OPENAI_EMBEDDING_MODEL`. Use the curl example below
-in a second terminal after the service reports `Application startup complete`.
-The service is reachable on your computer at `127.0.0.1:8000`. To read the latest audit records, run
+```sh
+docker compose up
+```
+
+Wait for `Application startup complete`, then run the curl example in a second
+terminal. The service is reachable on your computer at `127.0.0.1:8000`. To read the latest audit records, run
 `docker compose exec assistant tail -n 5 /var/log/assistant/audit.jsonl`.
 The named volume keeps the records after `docker compose down`.
 
@@ -28,7 +52,7 @@ curl -i http://127.0.0.1:8000/ask \
   -d '{"question":"How many days of annual leave do employees get?"}'
 ```
 
-The response has an `answer` and a `citations` list. Each citation identifies the title, version, heading, and section ID of a supporting passage. Removing the key header returns HTTP 401. The same server exposes all three MCP tools at `/mcp` using Streamable HTTP and the same header. The Claude Desktop launcher continues to use its connection environment.
+The response has an `answer` and a `citations` list. Each citation identifies the title, version, heading, and section ID of a supporting passage. Removing the key header returns HTTP 401. The same server exposes all three Model Context Protocol (MCP) tools at `/mcp` using Streamable HTTP and the same header. The Claude Desktop launcher continues to use its connection environment.
 
 Repeat the request with `general_key`. HR should receive **24 days** with the
 **Leave Policy v2.0 → Annual Leave** citation. General should receive
@@ -53,9 +77,9 @@ To enable revocation, set `SKA_REVOKED_KEYS_FILE` to the absolute path of a priv
 
 Run `.venv/bin/python -m unittest discover -s tests` to check both transports. The HTTP tests exercise A5 and A6 on all four operations, confirm rejection before retrieval, check the audit outcomes, and verify that a General caller cannot read the HR leave section.
 
-## Question-answering workflow
+## LangGraph question-answering workflow
 
-The diagram shows how the assistant answers a policy question. Each search uses the caller's original key. A rewrite changes the search wording, while the evidence check and final answer use the original question.
+LangGraph connects the steps in the diagram and decides which step runs next. Each search uses the caller's original key. A rewrite changes the search wording, while the evidence check and final answer use the original question.
 
 ```mermaid
 flowchart TD
@@ -89,7 +113,7 @@ the absolute path to your checkout. Preserve any other configured servers.
 ```
 
 Quit and reopen Claude Desktop after changing the configuration. Claude launches a
-local server and exchanges MCP (Model Context Protocol) messages over its input
+local server and exchanges MCP messages over its input
 and output streams. Each tool call passes the connection's demo key through the
 same server-side permission check and audit logging as the retrieval commands.
 Each local server process represents one caller.
@@ -128,10 +152,45 @@ connection without Claude or a model call, run `.venv/bin/python -m unittest dis
 Audit records include the time, operation, team when known, outcome and input
 character count. Raw questions, credentials and passage text stay out of these records.
 
-## Evaluation status
+## Run and score the evaluation
 
-The [implementation checklist](IMPLEMENTATION_CHECKLIST.md) tracks the remaining
-assessment work. The formal evaluation report is pending. It will cover retrieval
-in the first five results and cited answer accuracy for 35 questions, nine refusal
-checks and six access-control checks. The answer key is used separately for scoring
-and stays outside retrieval and model inputs.
+1. Complete the local Python setup above. In the terminal used for evaluation,
+   load the model settings with `set -a; . ./.env; set +a`. For questions 1–35,
+   run the workflow once per question. Use `hr_key` for 1–5, `finance_key`
+   for 6–10 and `general_key` for 11–35. For example:
+
+   ```sh
+   .venv/bin/python -m secure_knowledge_assistant.workflow --key hr_key \
+     'How many days of annual leave do employees get?'
+   ```
+
+2. Submit only the question text. Use the [answer key](test_questions_all.md)
+   separately to score the output. Record two pass/fail marks per question.
+   **Retrieval** passes if any accepted section appears among the first five
+   entries in the final `permitted_passages` list. **Answer accuracy** passes
+   if the answer gives the required facts and conditions and its citations
+   support every required part. Divide each pass count by 35.
+3. For questions 36–44, use the curl example above with each question and
+   its assigned demo key. Use General for the rows marked “any” to match the
+   report. For the strict refusal score, count HTTP 200 responses with exactly
+   `I don't know` and an empty citation list. Report passes out of nine.
+4. Run A1–A6 in Part E of the answer key against the indicated MCP tools and
+   HTTP API. Record a pass only when every expected outcome for that case
+   holds. Report passes out of six. Then use Part F to check source visibility
+   for all three teams, the latest leave entitlement, and the audit records.
+   The [evaluation report](EVALUATION_REPORT.md) shows the calls covered,
+   observed outcomes and scoring examples.
+
+## Evaluation results
+
+In the original 35-question run, an accepted policy section appeared in the top
+five results for **34 of 35 questions (97.1%)**. The assistant gave an accurate
+answer with the required facts and citations for **26 of 35 questions (74.3%)**.
+
+After an answer prompt adjustment, the assistant passed **9 of 9 refusal checks**
+and **6 of 6 access-control cases**. The evaluation report records the targeted
+rerun of question 7 separately. The answer key was used only for scoring and
+stayed outside retrieval and model inputs.
+
+See the [evaluation report](EVALUATION_REPORT.md) for scoring criteria,
+question-by-question results, and failed cases.
